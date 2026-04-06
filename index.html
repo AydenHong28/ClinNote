@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ClinNote</title>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto:wght@300;400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+<style>
+/* ── Reset & CSS Variables ──────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --blue:#1a73e8;--blue-hover:#1557b0;--blue-light:#e8f0fe;
+  --red:#d93025;--green:#188038;--orange:#f29900;
+  --bg:#f8f9fa;--white:#fff;--border:#dadce0;
+  --text:#202124;--text2:#5f6368;--text3:#80868b;
+  --shadow:0 1px 2px rgba(60,64,67,.3),0 2px 6px rgba(60,64,67,.15);
+  --card-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);
+  --font:'Google Sans',sans-serif;
+  --font-body:'Roboto',sans-serif;
+  --font-mono:'Roboto Mono',monospace;
+}
+
+/* ── Base Layout ────────────────────────────────────────────────────── */
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+
+/* ── LOGIN SCREEN ───────────────────────────────────────────────────── */
+#login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:1000;flex-direction:column;}
+.login-card{background:white;border-radius:16px;padding:48px 44px 40px;width:100%;max-width:420px;box-shadow:0 4px 24px rgba(0,0,0,.12);text-align:center;}
+.login-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:28px;}
+.login-logo-mark{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#1a73e8,#0d47a1);display:flex;align-items:center;justify-content:center;color:white;font-size:24px;font-weight:700;}
+.login-logo-text{font-family:var(--font);font-size:26px;font-weight:400;color:var(--text2);}
+.login-logo-text span{color:var(--blue);}
+.login-title{font-family:var(--font);font-size:22px;font-weight:500;color:var(--text);margin-bottom:6px;}
+.login-sub{font-size:14px;color:var(--text3);margin-bottom:32px;line-height:1.5;}
+.login-form{display:flex;flex-direction:column;gap:14px;text-align:left;}
+.login-field{display:flex;flex-direction:column;gap:5px;}
+.login-field label{font-size:12px;font-weight:500;color:var(--text2);font-family:var(--font);}
+.login-field input{width:100%;border:1px solid var(--border);border-radius:8px;padding:11px 14px;font-size:15px;font-family:var(--font-body);color:var(--text);outline:none;transition:border-color .2s;background:white;}
+.login-field input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(26,115,232,.15);}
+.login-btn{background:var(--blue);color:white;border:none;border-radius:8px;padding:12px;font-family:var(--font);font-size:15px;font-weight:500;cursor:pointer;transition:background .15s;margin-top:4px;}
+.login-btn:hover{background:var(--blue-hover);}
+.login-btn:disabled{opacity:.6;cursor:not-allowed;}
+.login-divider{display:flex;align-items:center;gap:10px;margin:4px 0;}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.login-divider span{font-size:12px;color:var(--text3);}
+.login-toggle{font-size:14px;color:var(--text2);text-align:center;margin-top:4px;}
+.login-toggle a{color:var(--blue);cursor:pointer;text-decoration:none;}
+.login-toggle a:hover{text-decoration:underline;}
+.login-error{background:#fce8e6;border:1px solid #f28b82;border-radius:6px;padding:10px 14px;font-size:13px;color:var(--red);display:none;}
+.login-error.show{display:block;}
+
+/* ── Top Navigation Bar ─────────────────────────────────────────────── */
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:8px;flex-shrink:0;position:relative;z-index:10;}
+.topbar-logo{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:220px;cursor:pointer;}
+.logo-mark{width:36px;height:36px;border-radius:6px;background:linear-gradient(135deg,#1a73e8,#0d47a1);display:flex;align-items:center;justify-content:center;color:white;font-size:20px;font-weight:700;flex-shrink:0;}
+.logo-text{font-family:var(--font);font-size:22px;font-weight:400;color:var(--text2);}
+.logo-text span{color:var(--blue);}
+.topbar-search{flex:1;max-width:720px;margin:0 auto;background:#f1f3f4;border-radius:24px;display:flex;align-items:center;padding:0 16px;height:46px;gap:10px;transition:all 0.2s;}
+.topbar-search:focus-within{background:white;box-shadow:var(--shadow);}
+.topbar-search input{border:none;background:transparent;outline:none;font-size:16px;font-family:var(--font-body);color:var(--text);width:100%;}
+.topbar-search input::placeholder{color:var(--text3);}
+.topbar-right{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#1a73e8,#00bcd4);display:flex;align-items:center;justify-content:center;color:white;font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font);flex-shrink:0;position:relative;}
+.user-menu{position:absolute;top:calc(100% + 8px);right:0;background:white;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.15),0 0 0 1px rgba(0,0,0,.05);min-width:220px;padding:8px 0;z-index:200;display:none;}
+.user-menu.open{display:block;}
+.user-menu-header{padding:12px 16px;border-bottom:1px solid var(--border);}
+.user-menu-email{font-size:13px;color:var(--text2);word-break:break-all;}
+.user-menu-item{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:14px;color:var(--text);cursor:pointer;transition:background .1s;}
+.user-menu-item:hover{background:#f1f3f4;}
+.user-menu-item.red{color:var(--red);}
+
+/* ── App Body ───────────────────────────────────────────────────────── */
+.app-body{display:flex;flex:1;overflow:hidden;}
+
+/* ── Sidebar ────────────────────────────────────────────────────────── */
+.sidebar{width:240px;flex-shrink:0;background:#fff;padding:12px 8px;overflow-y:auto;}
+.new-note-btn{display:flex;align-items:center;gap:12px;margin:8px 8px 16px;padding:14px 16px;background:white;border:1px solid var(--border);border-radius:12px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.1);font-family:var(--font);font-size:14px;color:var(--text);transition:box-shadow 0.2s;font-weight:500;width:calc(100% - 16px);}
+.new-note-btn:hover{box-shadow:var(--shadow);}
+.new-note-btn .plus{width:30px;height:30px;border-radius:6px;background:linear-gradient(135deg,#1a73e8,#0d47a1);display:flex;align-items:center;justify-content:center;color:white;font-size:20px;flex-shrink:0;}
+.sidebar-label{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;padding:8px 12px 4px;}
+.sidebar-item{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:0 24px 24px 0;cursor:pointer;font-size:14px;color:var(--text);transition:background .15s;margin-right:8px;font-family:var(--font-body);font-weight:400;user-select:none;}
+.sidebar-item:hover{background:#f1f3f4;}
+.sidebar-item.active{background:var(--blue-light);color:var(--blue);font-weight:500;}
+.sidebar-item .icon{font-size:18px;width:20px;text-align:center;}
+.sidebar-item .count{margin-left:auto;font-size:12px;color:var(--text3);background:#f1f3f4;border-radius:10px;padding:1px 7px;}
+.sidebar-item.active .count{background:#c5d7fb;color:var(--blue);}
+.sidebar-divider{height:1px;background:var(--border);margin:8px 0;}
+
+/* ── Main Content ───────────────────────────────────────────────────── */
+.main{flex:1;overflow-y:auto;padding:0;}
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 12px;}
+.section-title{font-family:var(--font);font-size:16px;color:var(--text2);font-weight:500;}
+.view-toggles{display:flex;gap:2px;}
+.view-toggle{width:36px;height:36px;border-radius:50%;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:18px;transition:background .15s;}
+.view-toggle:hover{background:#f1f3f4;}
+.view-toggle.active{color:var(--blue);background:var(--blue-light);}
+.filter-bar{display:flex;align-items:center;gap:8px;padding:0 24px 16px;flex-wrap:wrap;}
+.filter-chip{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:16px;border:1px solid var(--border);background:white;font-size:13px;color:var(--text2);cursor:pointer;font-family:var(--font-body);transition:all .15s;white-space:nowrap;}
+.filter-chip:hover{background:#f1f3f4;border-color:#bdc1c6;}
+.filter-chip.active{background:var(--blue-light);border-color:var(--blue);color:var(--blue);}
+.sort-select{margin-left:auto;border:1px solid var(--border);background:white;border-radius:16px;padding:6px 14px;font-size:13px;color:var(--text2);font-family:var(--font-body);cursor:pointer;outline:none;}
+
+/* ── Recent Strip ───────────────────────────────────────────────────── */
+.recent-strip{padding:0 24px 8px;display:flex;gap:16px;overflow-x:auto;}
+.recent-strip::-webkit-scrollbar{height:0;}
+.doc-thumb{flex-shrink:0;width:140px;cursor:pointer;}
+.doc-thumb-preview{width:140px;height:182px;border:1px solid var(--border);border-radius:8px;background:white;display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .2s;}
+.doc-thumb:hover .doc-thumb-preview{box-shadow:var(--shadow);}
+.doc-thumb-stripe{height:6px;background:linear-gradient(90deg,#1a73e8,#00bcd4);flex-shrink:0;}
+.doc-thumb-body{padding:10px;flex:1;overflow:hidden;}
+.doc-thumb-id{font-size:9px;color:var(--blue);font-family:var(--font-mono);font-weight:500;margin-bottom:4px;}
+.doc-thumb-cc{font-size:11px;color:var(--text);font-weight:500;line-height:1.3;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.doc-thumb-lines{display:flex;flex-direction:column;gap:3px;}
+.doc-thumb-line{height:2px;background:#e8eaed;border-radius:2px;}
+.doc-thumb-line:nth-child(2){width:75%;}
+.doc-thumb-line:nth-child(3){width:60%;}
+.doc-thumb-meta{padding:6px 10px;border-top:1px solid #f1f3f4;font-size:10px;color:var(--text3);flex-shrink:0;}
+.doc-thumb-name{font-size:12px;color:var(--text);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.doc-thumb-date{font-size:11px;color:var(--text3);margin-top:2px;}
+.doc-thumb-new .doc-thumb-preview{border:2px dashed var(--border);background:#fafafa;align-items:center;justify-content:center;gap:8px;}
+.doc-thumb-new:hover .doc-thumb-preview{border-color:var(--blue);box-shadow:var(--shadow);}
+.doc-thumb-new-icon{font-size:32px;color:var(--blue);}
+.doc-thumb-new-label{font-size:12px;color:var(--text2);font-family:var(--font);}
+
+/* ── Table View ─────────────────────────────────────────────────────── */
+.table-view{padding:0 24px;}
+.notes-table{width:100%;border-collapse:collapse;}
+.notes-table th{text-align:left;font-size:12px;font-weight:500;color:var(--text3);padding:10px 12px;border-bottom:1px solid var(--border);font-family:var(--font);white-space:nowrap;cursor:pointer;user-select:none;}
+.notes-table th:hover{color:var(--text);}
+.notes-table th .sa{margin-left:4px;font-size:10px;}
+.notes-table td{padding:10px 12px;border-bottom:1px solid #f1f3f4;font-size:14px;color:var(--text);font-family:var(--font-body);vertical-align:middle;}
+.notes-table tr:hover td{background:#f8f9fa;cursor:pointer;}
+.td-title{font-weight:500;}
+.td-date{color:var(--text3);font-size:13px;white-space:nowrap;}
+.td-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;font-family:var(--font-mono);background:var(--blue-light);color:var(--blue);font-weight:500;}
+.td-actions{display:flex;gap:4px;opacity:0;transition:opacity .15s;}
+.notes-table tr:hover .td-actions{opacity:1;}
+.tbl-btn{padding:4px 10px;border-radius:4px;border:none;background:transparent;font-size:12px;cursor:pointer;font-family:var(--font);color:var(--text2);transition:background .15s;}
+.tbl-btn:hover{background:#e8eaed;}
+.tbl-btn.red:hover{background:#fce8e6;color:var(--red);}
+
+/* ── Grid View ──────────────────────────────────────────────────────── */
+.notes-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));padding:0 24px;}
+.note-card{background:white;border:1px solid var(--border);border-radius:8px;overflow:hidden;cursor:pointer;transition:box-shadow .2s;}
+.note-card:hover{box-shadow:var(--card-shadow);}
+.note-card-preview{height:140px;padding:14px;overflow:hidden;}
+.note-card-stripe{height:4px;background:linear-gradient(90deg,#1a73e8,#00bcd4);margin:-14px -14px 10px;}
+.note-card-id{font-size:9px;color:var(--blue);font-family:var(--font-mono);margin-bottom:4px;}
+.note-card-cc{font-size:12px;font-weight:500;color:var(--text);line-height:1.3;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.note-card-snippet{font-size:11px;color:var(--text3);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.note-card-footer{padding:10px 14px;border-top:1px solid #f1f3f4;display:flex;align-items:center;justify-content:space-between;}
+.note-card-date{font-size:11px;color:var(--text3);}
+.note-card-menu{width:24px;height:24px;border-radius:50%;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text3);font-size:14px;transition:background .15s;opacity:0;}
+.note-card:hover .note-card-menu{opacity:1;}
+.note-card-menu:hover{background:#f1f3f4;}
+
+/* ── Empty State ────────────────────────────────────────────────────── */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 0;color:var(--text3);gap:12px;}
+.empty-icon{font-size:64px;opacity:.4;}
+.empty-title{font-family:var(--font);font-size:20px;color:var(--text2);}
+.empty-sub{font-size:14px;}
+.hidden{display:none!important;}
+
+/* ── Context Menu ───────────────────────────────────────────────────── */
+.ctx-menu{position:fixed;background:white;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.15),0 0 0 1px rgba(0,0,0,.05);z-index:200;min-width:180px;padding:6px 0;font-family:var(--font-body);}
+.ctx-menu.hidden{display:none;}
+.ctx-item{display:flex;align-items:center;gap:12px;padding:10px 16px;font-size:14px;color:var(--text);cursor:pointer;transition:background .1s;}
+.ctx-item:hover{background:#f1f3f4;}
+.ctx-item .ci{font-size:16px;width:20px;text-align:center;}
+.ctx-item.red{color:var(--red);}
+.ctx-div{height:1px;background:var(--border);margin:4px 0;}
+
+/* ── Editor View ────────────────────────────────────────────────────── */
+#view-editor{display:none;flex-direction:column;height:100%;}
+.editor-topbar{height:56px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;}
+.back-btn{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:6px;border:none;background:transparent;cursor:pointer;color:var(--text2);font-family:var(--font);font-size:14px;transition:background .15s;}
+.back-btn:hover{background:#f1f3f4;}
+.editor-filename{font-family:var(--font);font-size:18px;font-weight:400;color:var(--text);border:none;outline:none;background:transparent;padding:2px 6px;border-radius:4px;}
+.editor-filename:hover,.editor-filename:focus{background:#f1f3f4;}
+.editor-meta{font-size:12px;color:var(--text3);padding:0 6px;}
+.editor-actions{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.btn-save{background:var(--blue);color:white;border:none;border-radius:6px;padding:8px 20px;font-family:var(--font);font-size:14px;cursor:pointer;transition:background .15s;font-weight:500;}
+.btn-save:hover{background:var(--blue-hover);}
+.btn-outline{background:white;color:var(--blue);border:1px solid var(--blue);border-radius:6px;padding:8px 16px;font-family:var(--font);font-size:14px;cursor:pointer;transition:all .15s;font-weight:500;}
+.btn-outline:hover{background:var(--blue-light);}
+.editor-body{display:flex;flex:1;overflow:hidden;}
+.editor-sidebar{width:200px;flex-shrink:0;background:#fafafa;border-right:1px solid var(--border);padding:16px 0;overflow-y:auto;}
+.editor-nav-label{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;padding:8px 16px 4px;font-family:var(--font);}
+.editor-nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-size:13px;color:var(--text2);transition:all .15s;border-left:3px solid transparent;}
+.editor-nav-item:hover{background:#f1f3f4;color:var(--text);}
+.editor-nav-item.active{color:var(--blue);border-left-color:var(--blue);background:var(--blue-light);}
+.editor-nav-item .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.editor-doc{flex:1;overflow-y:auto;padding:40px 48px;background:white;}
+.doc-page{max-width:680px;margin:0 auto;}
+.doc-section{margin-bottom:32px;}
+.doc-section-label{font-family:var(--font);font-size:10px;font-weight:600;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+.doc-section-label::after{content:'';flex:1;height:1px;background:#e8eaed;}
+.doc-input,.doc-textarea{width:100%;border:none;outline:none;background:transparent;font-family:var(--font-body);font-size:15px;color:var(--text);line-height:1.7;resize:none;transition:background .15s;border-radius:6px;padding:8px 10px;}
+.doc-input:hover,.doc-textarea:hover,.doc-input:focus,.doc-textarea:focus{background:#f8f9fa;}
+.doc-input::placeholder,.doc-textarea::placeholder{color:#bdc1c6;}
+.doc-patient-row{display:flex;gap:16px;}
+.doc-patient-field{flex:1;}
+.doc-patient-field label{font-size:11px;color:var(--text3);font-family:var(--font);display:block;margin-bottom:4px;font-weight:500;letter-spacing:.3px;}
+.doc-patient-field input{width:100%;border:1px solid var(--border);border-radius:6px;padding:9px 12px;font-size:14px;font-family:var(--font-body);color:var(--text);outline:none;transition:border-color .2s;background:white;}
+.doc-patient-field input:focus{border-color:var(--blue);}
+.dictate-bar{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.dictate-micro{display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:16px;border:1px solid var(--border);background:white;font-size:12px;color:var(--text2);cursor:pointer;font-family:var(--font-body);transition:all .15s;}
+.dictate-micro:hover{background:#f1f3f4;}
+.dictate-micro.recording{background:#fce8e6;border-color:#f28b82;color:var(--red);animation:pglow 1s infinite;}
+@keyframes pglow{0%,100%{box-shadow:0 0 0 0 rgba(217,48,37,.3);}50%{box-shadow:0 0 0 6px rgba(217,48,37,0);}}
+
+/* ── Status Bar ─────────────────────────────────────────────────────── */
+.status-bar{height:28px;background:#1a73e8;display:flex;align-items:center;padding:0 16px;font-size:12px;color:rgba(255,255,255,.85);gap:16px;flex-shrink:0;font-family:var(--font-body);}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#81c995;flex-shrink:0;}
+.status-dot.offline{background:#f28b82;}
+.status-spacer{flex:1;}
+
+/* ── Modals ─────────────────────────────────────────────────────────── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:300;padding:24px;}
+.modal-overlay.hidden{display:none;}
+.modal-box{background:white;border-radius:12px;width:100%;max-width:640px;max-height:85vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.25);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border);}
+.modal-header h2{font-family:var(--font);font-size:18px;color:var(--text);font-weight:500;}
+.modal-close{border:none;background:transparent;font-size:20px;cursor:pointer;color:var(--text3);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;transition:background .15s;}
+.modal-close:hover{background:#f1f3f4;}
+.modal-body-inner{padding:20px 24px;}
+.modal-desc{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:20px;}
+.modal-section{margin-bottom:16px;}
+.modal-section-label{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px;font-family:var(--font);}
+.modal-section-text{font-size:14px;color:var(--text);line-height:1.65;background:#f8f9fa;border-radius:6px;padding:10px 14px;border:1px solid var(--border);}
+.modal-footer{display:flex;gap:10px;padding:16px 24px;border-top:1px solid var(--border);justify-content:flex-end;}
+.btn-ghost{background:transparent;border:1px solid var(--border);border-radius:6px;padding:9px 20px;font-family:var(--font);font-size:14px;cursor:pointer;color:var(--text2);font-weight:500;}
+.btn-ghost:hover{background:#f1f3f4;}
+.btn-apply-ai{background:var(--blue);color:white;border:none;border-radius:6px;padding:9px 20px;font-family:var(--font);font-size:14px;cursor:pointer;font-weight:500;}
+.btn-apply-ai:hover{background:var(--blue-hover);}
+.api-key-field{margin-bottom:16px;}
+.api-key-field label{font-size:12px;font-weight:500;color:var(--text2);display:block;margin-bottom:5px;font-family:var(--font);}
+.api-key-field input{width:100%;border:1px solid var(--border);border-radius:6px;padding:9px 12px;font-size:13px;font-family:var(--font-mono);color:var(--text);outline:none;transition:border-color .2s;}
+.api-key-field input:focus{border-color:var(--blue);}
+.api-key-hint{font-size:12px;color:var(--text3);margin-top:5px;line-height:1.5;}
+
+/* ── Loading / Feedback ─────────────────────────────────────────────── */
+.loading-dots{text-align:center;padding:40px 0;}
+.ld{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blue);margin:0 4px;}
+.ld:nth-child(1){animation:ldp 1.2s .0s ease-in-out infinite;}
+.ld:nth-child(2){animation:ldp 1.2s .2s ease-in-out infinite;}
+.ld:nth-child(3){animation:ldp 1.2s .4s ease-in-out infinite;}
+@keyframes ldp{0%,100%{opacity:.3;transform:scale(.7);}50%{opacity:1;transform:scale(1);}}
+.error-msg{background:#fce8e6;border:1px solid #f28b82;border-radius:6px;padding:12px 16px;font-size:14px;color:var(--red);}
+.success-banner{background:#e6f4ea;border:1px solid #81c995;border-radius:6px;padding:10px 16px;font-size:13px;color:var(--green);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.toast{position:fixed;bottom:48px;left:50%;transform:translateX(-50%) translateY(20px);background:#323232;color:white;padding:12px 20px;border-radius:8px;font-size:14px;font-family:var(--font);z-index:400;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     LOGIN SCREEN — shown until Firebase Auth confirms a user
+════════════════════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-mark">✚</div>
+      <span class="login-logo-text">Clin<span>Note</span></span>
+    </div>
+    <div class="login-title" id="login-title">Sign in to ClinNote</div>
+    <div class="login-sub" id="login-sub">Securely access your clinical notes from anywhere.</div>
+    <div class="login-error" id="login-error"></div>
+    <div class="login-form">
+      <div class="login-field">
+        <label>Email address</label>
+        <input type="email" id="login-email" placeholder="doctor@hospital.com" autocomplete="email"/>
+      </div>
+      <div class="login-field">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <button class="login-btn" id="login-submit-btn">Sign In</button>
+      <div class="login-divider"><span>or</span></div>
+      <div class="login-toggle">
+        <span id="login-toggle-text">Don't have an account?</span>
+        <a onclick="toggleAuthMode()"> <span id="login-toggle-link">Create account</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     TOP BAR
+════════════════════════════════════════════════════════ -->
+<header class="topbar">
+  <div class="topbar-logo" onclick="showHome()">
+    <div class="logo-mark">✚</div>
+    <span class="logo-text">Clin<span>Note</span></span>
+  </div>
+  <div class="topbar-search">
+    <span style="color:var(--text2);font-size:18px;">🔍</span>
+    <input type="text" id="search-input" placeholder="Search patient notes…" oninput="handleSearch(this.value)"/>
+    <span id="search-clear" style="cursor:pointer;color:var(--text3);display:none;" onclick="clearSearch()">✕</span>
+  </div>
+  <div class="topbar-right">
+    <div class="avatar" id="user-avatar" onclick="toggleUserMenu()">
+      <span id="avatar-initial">?</span>
+      <div class="user-menu" id="user-menu">
+        <div class="user-menu-header">
+          <div class="user-menu-email" id="user-menu-email">Loading…</div>
+        </div>
+        <div class="user-menu-item" onclick="openApiKeyModal()">🔑 API Key Settings</div>
+        <div class="user-menu-item red" onclick="handleSignOut()">⎋ Sign Out</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════
+     APP BODY
+════════════════════════════════════════════════════════ -->
+<div class="app-body">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <button class="new-note-btn" onclick="openNewNote()">
+      <div class="plus">+</div> New Note
+    </button>
+    <div class="sidebar-label">Notes</div>
+    <div class="sidebar-item active" id="sb-all" onclick="setFilter('all',this)">
+      <span class="icon">📋</span> All Notes <span class="count" id="cnt-all">0</span>
+    </div>
+    <div class="sidebar-item" id="sb-recent" onclick="setFilter('recent',this)">
+      <span class="icon">🕐</span> Recent (7 days) <span class="count" id="cnt-recent">0</span>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-label">Quick Filter</div>
+    <div class="sidebar-item" id="sb-hasplan" onclick="setFilter('hasplan',this)">
+      <span class="icon">📝</span> Has Plan
+    </div>
+    <div class="sidebar-item" id="sb-hasassess" onclick="setFilter('hasassess',this)">
+      <span class="icon">🩺</span> Has Assessment
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-label">Tools</div>
+    <div class="sidebar-item" onclick="openNewNote()">
+      <span class="icon">➕</span> New Note
+    </div>
+  </aside>
+
+  <div class="main">
+
+    <!-- HOME VIEW -->
+    <div id="view-home">
+      <div class="section-header" style="padding-bottom:8px;">
+        <div class="section-title">Recent</div>
+      </div>
+      <div class="recent-strip" id="recent-strip">
+        <div class="doc-thumb doc-thumb-new" onclick="openNewNote()">
+          <div class="doc-thumb-preview">
+            <div class="doc-thumb-new-icon">+</div>
+            <div class="doc-thumb-new-label">New note</div>
+          </div>
+          <div class="doc-thumb-name" style="color:var(--text3);">Blank note</div>
+          <div class="doc-thumb-date">&nbsp;</div>
+        </div>
+      </div>
+      <div class="section-header" style="padding-top:24px;">
+        <div class="section-title" id="list-label">All patient notes</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="view-toggles">
+            <button class="view-toggle" id="vt-grid" onclick="setLayout('grid',this)" title="Grid">⊞</button>
+            <button class="view-toggle active" id="vt-list" onclick="setLayout('list',this)" title="List">☰</button>
+          </div>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-chip active" id="chip-all" onclick="setFilterChip('all')">All</button>
+        <button class="filter-chip" id="chip-recent" onclick="setFilterChip('recent')">Recent (7 days)</button>
+        <button class="filter-chip" id="chip-hasplan" onclick="setFilterChip('hasplan')">Has Plan</button>
+        <button class="filter-chip" id="chip-hasassess" onclick="setFilterChip('hasassess')">Has Assessment</button>
+        <select class="sort-select" id="sort-select" onchange="handleSort(this.value)">
+          <option value="date-desc">Last modified ↓</option>
+          <option value="date-asc">Last modified ↑</option>
+          <option value="name-asc">Patient A–Z</option>
+          <option value="name-desc">Patient Z–A</option>
+          <option value="cc-asc">Chief Complaint A–Z</option>
+        </select>
+      </div>
+      <div id="grid-view" style="display:none;">
+        <div class="notes-grid" id="notes-grid"></div>
+        <div class="empty-state hidden" id="empty-grid">
+          <div class="empty-icon">📋</div>
+          <div class="empty-title">No notes found</div>
+          <div class="empty-sub">Create a new note to get started</div>
+        </div>
+      </div>
+      <div class="table-view" id="table-view">
+        <table class="notes-table">
+          <thead>
+            <tr>
+              <th style="width:32px;"></th>
+              <th onclick="sortByCol('cc')">Chief Complaint <span class="sa" id="sa-cc"></span></th>
+              <th onclick="sortByCol('patient')">Patient <span class="sa" id="sa-patient"></span></th>
+              <th onclick="sortByCol('date')">Last Modified <span class="sa" id="sa-date">↓</span></th>
+              <th>Assessment</th>
+              <th style="width:160px;"></th>
+            </tr>
+          </thead>
+          <tbody id="notes-tbody"></tbody>
+        </table>
+        <div class="empty-state hidden" id="empty-table">
+          <div class="empty-icon">📋</div>
+          <div class="empty-title">No notes yet</div>
+          <div class="empty-sub">Click "New Note" to create your first clinical note</div>
+        </div>
+      </div>
+    </div><!-- /view-home -->
+
+    <!-- EDITOR VIEW -->
+    <div id="view-editor" style="display:none;flex-direction:column;height:100%;">
+      <div class="editor-topbar">
+        <button class="back-btn" onclick="goBack()">← Back</button>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:16px;">📋</span>
+            <input class="editor-filename" id="editor-title" type="text" placeholder="Untitled note"/>
+          </div>
+          <div class="editor-meta" id="editor-meta">Not saved yet</div>
+        </div>
+        <div class="editor-actions">
+          <button class="btn-outline" id="ai-btn" onclick="openAiModal()" style="display:none;">✨ Improve with AI</button>
+          <button class="btn-save" onclick="handleSave()">Save</button>
+        </div>
+      </div>
+      <div class="editor-body" style="flex:1;overflow:hidden;">
+        <div class="editor-sidebar">
+          <div class="editor-nav-label">Outline</div>
+          <div class="editor-nav-item active" onclick="scrollToSection('sec-patient',this)"><div class="dot"></div>Patient Info</div>
+          <div class="editor-nav-item" onclick="scrollToSection('sec-cc',this)"><div class="dot"></div>Chief Complaint</div>
+          <div class="editor-nav-item" onclick="scrollToSection('sec-subj',this)"><div class="dot"></div>Subjective</div>
+          <div class="editor-nav-item" onclick="scrollToSection('sec-obj',this)"><div class="dot"></div>Objective</div>
+          <div class="editor-nav-item" onclick="scrollToSection('sec-assess',this)"><div class="dot"></div>Assessment</div>
+          <div class="editor-nav-item" onclick="scrollToSection('sec-plan',this)"><div class="dot"></div>Plan</div>
+        </div>
+        <div class="editor-doc" id="editor-doc">
+          <div class="doc-page">
+            <div class="doc-section" id="sec-patient">
+              <div class="doc-section-label">Patient Information</div>
+              <div class="doc-patient-row">
+                <div class="doc-patient-field">
+                  <label>Patient ID / Name</label>
+                  <input type="text" id="f-patientId" placeholder="e.g. John D. / MRN-00421"/>
+                </div>
+                <div class="doc-patient-field">
+                  <label>Date of Visit</label>
+                  <input type="date" id="f-visitDate"/>
+                </div>
+              </div>
+            </div>
+            <div class="doc-section" id="sec-cc">
+              <div class="doc-section-label">Chief Complaint</div>
+              <input class="doc-input" type="text" id="f-chiefComplaint" placeholder="Reason for visit in patient's own words…"/>
+            </div>
+            <div class="doc-section" id="sec-subj">
+              <div class="doc-section-label">Subjective</div>
+              <div class="dictate-bar"><button class="dictate-micro" onclick="toggleDictate('f-subjective',this)">🎙 Dictate</button></div>
+              <textarea class="doc-textarea" id="f-subjective" rows="5" placeholder="History of present illness, symptoms, medications, allergies, social history…"></textarea>
+            </div>
+            <div class="doc-section" id="sec-obj">
+              <div class="doc-section-label">Objective</div>
+              <div class="dictate-bar"><button class="dictate-micro" onclick="toggleDictate('f-objective',this)">🎙 Dictate</button></div>
+              <textarea class="doc-textarea" id="f-objective" rows="5" placeholder="Vital signs, physical exam findings, lab results, imaging…"></textarea>
+            </div>
+            <div class="doc-section" id="sec-assess">
+              <div class="doc-section-label">Assessment / Diagnosis</div>
+              <div class="dictate-bar"><button class="dictate-micro" onclick="toggleDictate('f-assessment',this)">🎙 Dictate</button></div>
+              <textarea class="doc-textarea" id="f-assessment" rows="4" placeholder="Clinical impression, differential diagnoses, ICD codes…"></textarea>
+            </div>
+            <div class="doc-section" id="sec-plan">
+              <div class="doc-section-label">Plan</div>
+              <div class="dictate-bar"><button class="dictate-micro" onclick="toggleDictate('f-plan',this)">🎙 Dictate</button></div>
+              <textarea class="doc-textarea" id="f-plan" rows="5" placeholder="Medications, referrals, follow-up, patient instructions…"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /view-editor -->
+
+  </div><!-- /main -->
+</div><!-- /app-body -->
+
+<!-- Status Bar -->
+<div class="status-bar">
+  <div class="status-dot" id="status-dot"></div>
+  <span id="status-text">Connecting…</span>
+  <div class="status-spacer"></div>
+  <span id="status-count"></span>
+</div>
+
+<!-- Context Menu -->
+<div class="ctx-menu hidden" id="ctx-menu">
+  <div class="ctx-item" onclick="ctxAction('edit')"><span class="ci">✏️</span> Open note</div>
+  <div class="ctx-item" onclick="ctxAction('ai')"><span class="ci">✨</span> Improve with AI</div>
+  <div class="ctx-div"></div>
+  <div class="ctx-item red" onclick="ctxAction('delete')"><span class="ci">🗑️</span> Delete</div>
+</div>
+
+<!-- AI Modal -->
+<div class="modal-overlay hidden" id="ai-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>✨ Improve Note with AI</h2>
+      <button class="modal-close" onclick="closeAiModal()">✕</button>
+    </div>
+    <div class="modal-body-inner" id="ai-modal-body"></div>
+    <div class="modal-footer" id="ai-modal-footer"></div>
+  </div>
+</div>
+
+<!-- API Key Modal -->
+<div class="modal-overlay hidden" id="apikey-modal">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="modal-header">
+      <h2>🔑 Anthropic API Key</h2>
+      <button class="modal-close" onclick="closeApiKeyModal()">✕</button>
+    </div>
+    <div class="modal-body-inner">
+      <p class="modal-desc">The AI feature calls the Anthropic API directly from your browser. Your key is stored only in memory for this session — never sent to any server.</p>
+      <div class="api-key-field">
+        <label>API Key</label>
+        <input type="password" id="apikey-input" placeholder="sk-ant-api03-…"/>
+        <div class="api-key-hint">Get your key at <strong>console.anthropic.com</strong> → API Keys.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeApiKeyModal()">Cancel</button>
+      <button class="btn-apply-ai" onclick="saveApiKey()">Save Key</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════════
+     SINGLE SCRIPT — all logic lives here so there are no
+     timing issues between module and regular scripts.
+     Firebase is loaded via importmap and called directly.
+════════════════════════════════════════════════════════ -->
+
+<!-- importmap lets us use bare module specifiers below -->
+<script type="importmap">
+{
+  "imports": {
+    "firebase/app":      "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js",
+    "firebase/database": "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js",
+    "firebase/auth":     "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js"
+  }
+}
+</script>
+
+<script type="module">
+// ── Imports ───────────────────────────────────────────────────────────
+import { initializeApp }                                          from "firebase/app";
+import { getDatabase, ref, set, push, remove, onValue }          from "firebase/database";
+import { getAuth, createUserWithEmailAndPassword,
+         signInWithEmailAndPassword, signOut,
+         onAuthStateChanged }                                     from "firebase/auth";
+
+// ── Firebase config (unchanged from original project) ─────────────────
+const firebaseConfig = {
+  apiKey:            "AIzaSyBJL9L5FgYrYDISnXWzhJiQFuKqQpovH6c",
+  authDomain:        "clinnoteapp.firebaseapp.com",
+  databaseURL:       "https://clinnoteapp-default-rtdb.firebaseio.com",
+  projectId:         "clinnoteapp",
+  storageBucket:     "clinnoteapp.firebasestorage.app",
+  messagingSenderId: "766398201399",
+  appId:             "1:766398201399:web:8b96be4698db4f8d5689b2"
+};
+
+const app      = initializeApp(firebaseConfig);
+const db       = getDatabase(app);
+const auth     = getAuth(app);
+const notesRef = ref(db, 'notes');
+
+// ── Database helpers — attached to window so app logic can call them ──
+window._fbSet    = (id, data) => set(ref(db, 'notes/' + id), data);
+window._fbPush   = (data)     => push(notesRef, data);
+window._fbRemove = (id)       => remove(ref(db, 'notes/' + id));
+
+// ── Auth helpers — also on window ────────────────────────────────────
+window._fbSignUp  = (email, pw) => createUserWithEmailAndPassword(auth, email, pw);
+window._fbSignIn  = (email, pw) => signInWithEmailAndPassword(auth, email, pw);
+window._fbSignOut = ()          => signOut(auth);
+
+// ── Auth state listener ───────────────────────────────────────────────
+// Runs whenever the user signs in, signs out, or the page loads.
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    // Signed in — hide login screen and boot the app
+    document.getElementById('login-screen').style.display  = 'none';
+    document.getElementById('avatar-initial').textContent  = (user.email || 'U')[0].toUpperCase();
+    document.getElementById('user-menu-email').textContent = user.email || '';
+    window._currentUser = user;
+
+    // Listen for real-time database changes
+    onValue(notesRef, (snapshot) => {
+      const data = snapshot.val();
+      // Rebuild the global notes array from the Firebase snapshot
+      window._notes = data
+        ? Object.entries(data).map(([id, val]) => ({ ...val, id }))
+        : [];
+      window._notes.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      // Sync to the app-level variable and re-render
+      notes = window._notes;
+      renderAll();
+      document.getElementById('status-dot').classList.remove('offline');
+      document.getElementById('status-text').textContent =
+        'ClinNote — Firebase Connected (' + user.email + ')';
+    }, () => {
+      document.getElementById('status-dot').classList.add('offline');
+      document.getElementById('status-text').textContent = 'Firebase connection error';
+    });
+
+  } else {
+    // Signed out — show login screen
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('status-text').textContent    = 'Not signed in';
+    notes = [];
+    renderAll();
+  }
+});
+
+// ── Signal that Firebase is ready so the login button can work ────────
+// The login button listens for this before enabling itself.
+window._firebaseReady = true;
+document.dispatchEvent(new Event('firebaseReady'));
+</script>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════
+//  APPLICATION LOGIC
+//  All UI, state, and business logic lives in this regular script.
+//  Firebase calls go through window._fb* helpers defined above.
+// ══════════════════════════════════════════════════════════════════════
+
+// ── Section labels used when displaying AI results ────────────────────
+const SECTION_LABELS = {
+  chiefComplaint: 'Chief Complaint',
+  subjective:     'Subjective',
+  objective:      'Objective',
+  assessment:     'Assessment',
+  plan:           'Plan'
+};
+
+// ── Application state ─────────────────────────────────────────────────
+let notes          = [];          // All notes loaded from Firebase
+let editingId      = null;        // ID of the note open in the editor
+let currentLayout  = 'list';      // 'list' or 'grid'
+let currentFilter  = 'all';       // Active filter key
+let currentSort    = 'date-desc'; // Active sort key
+let searchQuery    = '';          // Current search string
+let ctxNoteId      = null;        // Note targeted by right-click menu
+let aiResult       = null;        // Parsed AI response object
+let aiTargetId     = null;        // Note ID being improved by AI
+let recognition    = null;        // Web Speech API instance
+let listeningField = null;        // Textarea being dictated to
+let listeningBtn   = null;        // Active dictate button element
+let isSignUp       = false;       // Login screen mode: false = sign in
+
+// ── LOGIN BUTTON SETUP ────────────────────────────────────────────────
+// Wire up the login button after Firebase signals it is ready.
+// This avoids the "not a function" error when the button is clicked
+// before the module script has finished executing.
+function wireLoginButton() {
+  document.getElementById('login-submit-btn').onclick = handleAuthSubmit;
+  document.getElementById('login-email').addEventListener('keydown',    e => { if (e.key === 'Enter') handleAuthSubmit(); });
+  document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') handleAuthSubmit(); });
+}
+
+if (window._firebaseReady) {
+  // Module already ran (e.g. cached page)
+  wireLoginButton();
+} else {
+  // Wait for the module to dispatch 'firebaseReady'
+  document.addEventListener('firebaseReady', wireLoginButton, { once: true });
+}
+
+// ── AUTH UI ───────────────────────────────────────────────────────────
+
+/** Toggles the login form between Sign In and Create Account modes. */
+function toggleAuthMode() {
+  isSignUp = !isSignUp;
+  document.getElementById('login-title').textContent       = isSignUp ? 'Create your account'      : 'Sign in to ClinNote';
+  document.getElementById('login-sub').textContent         = isSignUp ? 'Start documenting patient notes securely.' : 'Securely access your clinical notes from anywhere.';
+  document.getElementById('login-submit-btn').textContent  = isSignUp ? 'Create Account'            : 'Sign In';
+  document.getElementById('login-toggle-text').textContent = isSignUp ? 'Already have an account?' : "Don't have an account?";
+  document.getElementById('login-toggle-link').textContent = isSignUp ? 'Sign in'                  : 'Create account';
+  document.getElementById('login-error').classList.remove('show');
+}
+
+/**
+ * Handles the login / sign-up form submission.
+ * Calls Firebase Auth and lets onAuthStateChanged handle the UI transition.
+ */
+async function handleAuthSubmit() {
+  const email = document.getElementById('login-email').value.trim();
+  const pw    = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  const btn   = document.getElementById('login-submit-btn');
+
+  if (!email || !pw) {
+    errEl.textContent = 'Please enter your email and password.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  btn.disabled    = true;
+  btn.textContent = isSignUp ? 'Creating account…' : 'Signing in…';
+  errEl.classList.remove('show');
+
+  try {
+    if (isSignUp) {
+      await window._fbSignUp(email, pw);
+    } else {
+      await window._fbSignIn(email, pw);
+    }
+    // onAuthStateChanged handles showing the app
+  } catch (err) {
+    // Map Firebase error codes to readable messages
+    const msgs = {
+      'auth/invalid-email':        'Invalid email address.',
+      'auth/user-not-found':       'No account found with that email.',
+      'auth/wrong-password':       'Incorrect password.',
+      'auth/email-already-in-use':'An account with this email already exists.',
+      'auth/weak-password':        'Password must be at least 6 characters.',
+      'auth/too-many-requests':    'Too many attempts. Please try again later.',
+      'auth/invalid-credential':   'Incorrect email or password.'
+    };
+    errEl.textContent = msgs[err.code] || err.message;
+    errEl.classList.add('show');
+  } finally {
+    btn.disabled    = false;
+    btn.textContent = isSignUp ? 'Create Account' : 'Sign In';
+  }
+}
+
+/** Signs out the current user via Firebase Auth. */
+async function handleSignOut() {
+  await window._fbSignOut();
+  closeUserMenu();
+  showToast('Signed out');
+}
+
+// ── USER MENU ─────────────────────────────────────────────────────────
+let userMenuOpen = false;
+
+function toggleUserMenu() {
+  userMenuOpen = !userMenuOpen;
+  document.getElementById('user-menu').classList.toggle('open', userMenuOpen);
+}
+
+function closeUserMenu() {
+  userMenuOpen = false;
+  document.getElementById('user-menu').classList.remove('open');
+}
+
+// Close user menu on outside click
+document.addEventListener('click', (e) => {
+  if (!document.getElementById('user-avatar').contains(e.target)) closeUserMenu();
+});
+
+// ── API KEY MODAL ─────────────────────────────────────────────────────
+
+/** Opens the API key settings modal, prefilling the current key if set. */
+function openApiKeyModal() {
+  closeUserMenu();
+  document.getElementById('apikey-input').value = sessionStorage.getItem('cn_apikey') || '';
+  document.getElementById('apikey-modal').classList.remove('hidden');
+}
+
+function closeApiKeyModal() {
+  document.getElementById('apikey-modal').classList.add('hidden');
+}
+
+/**
+ * Saves the API key to sessionStorage.
+ * sessionStorage is cleared when the tab closes — the key never persists to disk.
+ */
+function saveApiKey() {
+  const key = document.getElementById('apikey-input').value.trim();
+  if (!key) { showToast('Please enter an API key'); return; }
+  sessionStorage.setItem('cn_apikey', key);
+  closeApiKeyModal();
+  showToast('API key saved for this session');
+}
+
+// ── FIREBASE DATA OPERATIONS ──────────────────────────────────────────
+
+/** Generates a unique ID: timestamp + random suffix. */
+function genId() {
+  return Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+}
+
+/**
+ * Creates a new note in Firebase.
+ * @param {Object} d - Note data fields
+ * @returns {Object} The created note including its new ID
+ */
+async function createNote(d) {
+  const id = genId();
+  const n  = { ...d, id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+  await window._fbSet(id, n);
+  return n;
+}
+
+/**
+ * Updates an existing note in Firebase, merging new fields and refreshing updatedAt.
+ * @param {string} id - Note ID
+ * @param {Object} d  - Fields to merge in
+ */
+async function updateNote(id, d) {
+  const existing = notes.find(n => n.id === id);
+  if (!existing) return;
+  const updated = { ...existing, ...d, updatedAt: new Date().toISOString() };
+  await window._fbSet(id, updated);
+}
+
+/**
+ * Permanently deletes a note from Firebase.
+ * @param {string} id - Note ID
+ */
+async function removeNote(id) {
+  await window._fbRemove(id);
+}
+
+// ── VIEW SWITCHING ────────────────────────────────────────────────────
+
+/** Shows the home (note list) view. */
+function showHome() {
+  document.getElementById('view-home').style.display   = 'block';
+  document.getElementById('view-editor').style.display = 'none';
+  editingId = null;
+  renderAll();
+}
+
+/**
+ * Opens the editor for an existing note or a new blank note.
+ * @param {string|null} id - Note ID to load, or null for a new note
+ */
+function openEditor(id) {
+  document.getElementById('view-home').style.display   = 'none';
+  document.getElementById('view-editor').style.display = 'flex';
+  const note = notes.find(n => n.id === id);
+  if (note) {
+    editingId = id;
+    document.getElementById('f-patientId').value      = note.patientId      || '';
+    document.getElementById('f-visitDate').value      = note.visitDate      || '';
+    document.getElementById('f-chiefComplaint').value = note.chiefComplaint || '';
+    document.getElementById('f-subjective').value     = note.subjective     || '';
+    document.getElementById('f-objective').value      = note.objective      || '';
+    document.getElementById('f-assessment').value     = note.assessment     || '';
+    document.getElementById('f-plan').value           = note.plan           || '';
+    document.getElementById('editor-title').value     = note.patientId ? 'Note — ' + note.patientId : 'Untitled Note';
+    document.getElementById('editor-meta').textContent = 'Last saved ' + fmtDate(note.updatedAt);
+    document.getElementById('ai-btn').style.display   = 'flex';
+  } else {
+    editingId = null;
+    ['f-patientId','f-visitDate','f-chiefComplaint','f-subjective','f-objective','f-assessment','f-plan']
+      .forEach(i => document.getElementById(i).value = '');
+    document.getElementById('f-visitDate').value       = new Date().toISOString().slice(0, 10);
+    document.getElementById('editor-title').value      = 'New Patient Note';
+    document.getElementById('editor-meta').textContent = 'Not saved yet';
+    document.getElementById('ai-btn').style.display    = 'none';
+  }
+}
+
+function openNewNote() { openEditor(null); }
+function goBack()       { stopDictate(); showHome(); }
+
+/** Reads all SOAP fields from the editor and returns them as an object. */
+function getEditorData() {
+  return {
+    patientId:      document.getElementById('f-patientId').value.trim(),
+    visitDate:      document.getElementById('f-visitDate').value,
+    chiefComplaint: document.getElementById('f-chiefComplaint').value.trim(),
+    subjective:     document.getElementById('f-subjective').value.trim(),
+    objective:      document.getElementById('f-objective').value.trim(),
+    assessment:     document.getElementById('f-assessment').value.trim(),
+    plan:           document.getElementById('f-plan').value.trim()
+  };
+}
+
+/**
+ * Saves the current editor state to Firebase.
+ * Creates a new note if none is open; updates the existing one otherwise.
+ */
+async function handleSave() {
+  const d = getEditorData();
+  if (!d.chiefComplaint && !d.patientId) { showToast('Add a patient ID or chief complaint'); return; }
+  document.getElementById('editor-meta').textContent = 'Saving…';
+  if (editingId) {
+    await updateNote(editingId, d);
+  } else {
+    const n = await createNote(d);
+    editingId = n.id;
+    document.getElementById('ai-btn').style.display = 'flex';
+  }
+  document.getElementById('editor-meta').textContent = 'Saved just now';
+  document.getElementById('editor-title').value = d.patientId ? 'Note — ' + d.patientId : 'Untitled Note';
+  showToast('Note saved to Firebase');
+  updateCounts();
+}
+
+// ── RENDERING ─────────────────────────────────────────────────────────
+
+/** Re-renders all UI components. */
+function renderAll() { renderRecent(); renderList(); updateCounts(); }
+
+/**
+ * Returns the filtered and sorted subset of notes based on current state.
+ */
+function getFiltered() {
+  let a = [...notes];
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    a = a.filter(n =>
+      (n.patientId||'').toLowerCase().includes(q) ||
+      (n.chiefComplaint||'').toLowerCase().includes(q) ||
+      (n.assessment||'').toLowerCase().includes(q) ||
+      (n.plan||'').toLowerCase().includes(q)
+    );
+  }
+  if (currentFilter === 'recent')   { const c = Date.now() - 7*864e5; a = a.filter(n => new Date(n.updatedAt) > c); }
+  if (currentFilter === 'hasplan')   a = a.filter(n => n.plan      && n.plan.trim());
+  if (currentFilter === 'hasassess') a = a.filter(n => n.assessment && n.assessment.trim());
+  return a.sort((a, b) => {
+    if (currentSort==='date-desc') return new Date(b.updatedAt)-new Date(a.updatedAt);
+    if (currentSort==='date-asc')  return new Date(a.updatedAt)-new Date(b.updatedAt);
+    if (currentSort==='name-asc')  return (a.patientId||'').localeCompare(b.patientId||'');
+    if (currentSort==='name-desc') return (b.patientId||'').localeCompare(a.patientId||'');
+    if (currentSort==='cc-asc')    return (a.chiefComplaint||'').localeCompare(b.chiefComplaint||'');
+    return 0;
+  });
+}
+
+/** Renders the recent notes thumbnail strip. */
+function renderRecent() {
+  const strip    = document.getElementById('recent-strip');
+  const newThumb = strip.querySelector('.doc-thumb-new');
+  strip.innerHTML = '';
+  strip.appendChild(newThumb);
+  [...notes].sort((a,b) => new Date(b.updatedAt)-new Date(a.updatedAt)).slice(0,6).forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'doc-thumb';
+    el.onclick   = () => openEditor(n.id);
+    el.innerHTML = `<div class="doc-thumb-preview"><div class="doc-thumb-stripe"></div><div class="doc-thumb-body"><div class="doc-thumb-id">${n.patientId||'NO ID'}</div><div class="doc-thumb-cc">${n.chiefComplaint||'No chief complaint'}</div><div class="doc-thumb-lines"><div class="doc-thumb-line"></div><div class="doc-thumb-line"></div><div class="doc-thumb-line"></div></div></div><div class="doc-thumb-meta">${fmtShort(n.updatedAt)}</div></div><div class="doc-thumb-name">${n.patientId||'Untitled'}</div><div class="doc-thumb-date">${fmtDate(n.updatedAt)}</div>`;
+    strip.appendChild(el);
+  });
+}
+
+function renderList() { const arr = getFiltered(); if (currentLayout==='list') renderTable(arr); else renderGrid(arr); }
+
+/** Renders notes as a table row list. */
+function renderTable(arr) {
+  const tbody = document.getElementById('notes-tbody');
+  const empty = document.getElementById('empty-table');
+  tbody.innerHTML = '';
+  if (!arr.length) { empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  arr.forEach(n => {
+    const tr = document.createElement('tr');
+    tr.onclick = () => openEditor(n.id);
+    tr.innerHTML = `<td style="text-align:center;">📋</td><td class="td-title">${n.chiefComplaint||'<span style="color:var(--text3)">No chief complaint</span>'}</td><td><span class="td-badge">${n.patientId||'—'}</span></td><td class="td-date">${fmtDate(n.updatedAt)}</td><td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text3);font-size:13px;">${n.assessment||'—'}</td><td onclick="event.stopPropagation()"><div class="td-actions"><button class="tbl-btn" onclick="openEditor('${n.id}')">Open</button><button class="tbl-btn" onclick="openAiForNote('${n.id}')">✨ AI</button><button class="tbl-btn red" onclick="handleDelete('${n.id}')">Delete</button></div></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/** Renders notes as cards in a grid. */
+function renderGrid(arr) {
+  const grid  = document.getElementById('notes-grid');
+  const empty = document.getElementById('empty-grid');
+  grid.innerHTML = '';
+  if (!arr.length) { empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  arr.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'note-card';
+    el.onclick   = () => openEditor(n.id);
+    el.innerHTML = `<div class="note-card-preview"><div class="note-card-stripe"></div><div class="note-card-id">${n.patientId||'NO ID'}</div><div class="note-card-cc">${n.chiefComplaint||'No chief complaint'}</div><div class="note-card-snippet">${n.subjective||n.assessment||'No content yet'}</div></div><div class="note-card-footer"><span class="note-card-date">${fmtShort(n.updatedAt)}</span><button class="note-card-menu" onclick="openCtx(event,'${n.id}')">⋮</button></div>`;
+    grid.appendChild(el);
+  });
+}
+
+// ── FILTERING & SORTING ───────────────────────────────────────────────
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+  setChipActive(f);
+  const labels = { all:'All patient notes', recent:'Recent notes (7 days)', hasplan:'Notes with Plan', hasassess:'Notes with Assessment' };
+  document.getElementById('list-label').textContent = labels[f] || 'All patient notes';
+  renderList();
+}
+function setFilterChip(f) { setFilter(f, document.getElementById('sb-'+f) || document.getElementById('sb-all')); }
+function setChipActive(f) { ['all','recent','hasplan','hasassess'].forEach(k => { const c=document.getElementById('chip-'+k); if(c) c.classList.toggle('active', k===f); }); }
+function handleSort(v) { currentSort = v; renderList(); }
+function sortByCol(col) {
+  const map = { cc:'cc-asc', patient:'name-asc', date: currentSort==='date-desc'?'date-asc':'date-desc' };
+  currentSort = map[col] || 'date-desc';
+  document.getElementById('sort-select').value = currentSort;
+  ['cc','patient','date'].forEach(c => { const el=document.getElementById('sa-'+c); if(el) el.textContent=''; });
+  if(col==='date')    document.getElementById('sa-date').textContent    = currentSort==='date-desc'?'↓':'↑';
+  if(col==='cc')      document.getElementById('sa-cc').textContent      = '↓';
+  if(col==='patient') document.getElementById('sa-patient').textContent = '↓';
+  renderList();
+}
+function setLayout(l, btn) {
+  currentLayout = l;
+  document.querySelectorAll('.view-toggle').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('grid-view').style.display  = l==='grid'?'block':'none';
+  document.getElementById('table-view').style.display = l==='list'?'block':'none';
+  renderList();
+}
+
+// ── SEARCH ────────────────────────────────────────────────────────────
+function handleSearch(q) { searchQuery=q; document.getElementById('search-clear').style.display=q?'block':'none'; renderList(); }
+function clearSearch() { searchQuery=''; document.getElementById('search-input').value=''; document.getElementById('search-clear').style.display='none'; renderList(); }
+
+// ── DELETE ────────────────────────────────────────────────────────────
+async function handleDelete(id) { if(!confirm('Delete this note permanently?')) return; await removeNote(id); showToast('Note deleted'); }
+
+// ── CONTEXT MENU ──────────────────────────────────────────────────────
+function openCtx(e, id) {
+  e.stopPropagation(); ctxNoteId=id;
+  const m=document.getElementById('ctx-menu');
+  m.classList.remove('hidden');
+  m.style.left = Math.min(e.clientX, window.innerWidth-200)+'px';
+  m.style.top  = Math.min(e.clientY, window.innerHeight-160)+'px';
+}
+function closeCtx() { document.getElementById('ctx-menu').classList.add('hidden'); ctxNoteId=null; }
+function ctxAction(a) { if(!ctxNoteId){closeCtx();return;} if(a==='edit')openEditor(ctxNoteId); if(a==='ai')openAiForNote(ctxNoteId); if(a==='delete')handleDelete(ctxNoteId); closeCtx(); }
+document.addEventListener('click', closeCtx);
+
+// ── OUTLINE NAVIGATION ────────────────────────────────────────────────
+function scrollToSection(id, navEl) {
+  document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.editor-nav-item').forEach(i => i.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+}
+
+// ── VOICE DICTATION ───────────────────────────────────────────────────
+function toggleDictate(fieldId, btn) {
+  if(listeningField===fieldId){stopDictate();return;}
+  if(listeningBtn) stopDictate();
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('Speech recognition not supported. Try Chrome or Edge.');return;}
+  recognition=new SR(); recognition.continuous=false; recognition.interimResults=false; recognition.lang='en-US';
+  recognition.onresult=e=>{const t=e.results[0][0].transcript;const f=document.getElementById(fieldId);f.value=f.value?f.value+' '+t:t;};
+  recognition.onend=()=>{if(listeningBtn){listeningBtn.textContent='🎙 Dictate';listeningBtn.classList.remove('recording');}listeningField=null;listeningBtn=null;};
+  recognition.start(); listeningField=fieldId; listeningBtn=btn; btn.textContent='⏹ Stop'; btn.classList.add('recording');
+}
+function stopDictate() { recognition?.stop(); if(listeningBtn){listeningBtn.textContent='🎙 Dictate';listeningBtn.classList.remove('recording');}listeningField=null;listeningBtn=null; }
+
+// ── AI MODAL ──────────────────────────────────────────────────────────
+
+function openAiModal() {
+  if(editingId) { openAiForNote(editingId); }
+  else { handleSave().then(()=>{ setTimeout(()=>{if(editingId)openAiForNote(editingId);},300); }); }
+}
+function openAiForNote(id) { aiTargetId=id; aiResult=null; document.getElementById('ai-modal').classList.remove('hidden'); renderAiIdle(); }
+function closeAiModal() { document.getElementById('ai-modal').classList.add('hidden'); aiTargetId=null; aiResult=null; }
+
+function renderAiIdle() {
+  const n   = notes.find(x => x.id===aiTargetId);
+  const key = sessionStorage.getItem('cn_apikey');
+  const keyWarning = key ? '' : `<div class="error-msg" style="margin-bottom:16px;">⚠️ No API key set. Click your avatar → API Key Settings to add one.</div>`;
+  document.getElementById('ai-modal-body').innerHTML = `
+    ${keyWarning}
+    <p class="modal-desc">AI will review this note, improve medical language and grammar, and ensure proper SOAP structure. You can review all changes before applying.</p>
+    ${n?`<div style="background:#f8f9fa;border:1px solid var(--border);border-radius:6px;padding:12px 14px;"><div style="font-size:11px;color:var(--text3);margin-bottom:4px;font-weight:500;font-family:var(--font);">PATIENT</div><div style="font-size:15px;color:var(--text);font-weight:500;">${n.patientId||'Unknown'}</div><div style="font-size:13px;color:var(--text2);margin-top:3px;">${n.chiefComplaint||'No chief complaint'}</div></div>`:''}`;
+  document.getElementById('ai-modal-footer').innerHTML = `<button class="btn-ghost" onclick="closeAiModal()">Cancel</button><button class="btn-apply-ai" onclick="runAi()">✨ Analyze &amp; Improve</button>`;
+}
+
+function renderAiLoading() {
+  document.getElementById('ai-modal-body').innerHTML = `<div class="loading-dots"><span class="ld"></span><span class="ld"></span><span class="ld"></span><div style="margin-top:16px;font-size:14px;color:var(--text3);font-family:var(--font);">Analyzing clinical note…</div></div>`;
+  document.getElementById('ai-modal-footer').innerHTML = '';
+}
+
+function renderAiResult(r) {
+  let html = '<div class="success-banner">✓ Improvements ready — review before applying</div>';
+  Object.entries(SECTION_LABELS).forEach(([k,l]) => { if(r[k]) html+=`<div class="modal-section"><div class="modal-section-label">${l}</div><div class="modal-section-text">${r[k]}</div></div>`; });
+  document.getElementById('ai-modal-body').innerHTML = html;
+  document.getElementById('ai-modal-footer').innerHTML = `<button class="btn-ghost" onclick="closeAiModal()">Discard</button><button class="btn-apply-ai" onclick="applyAi()">Apply Improvements</button>`;
+}
+
+function renderAiError(msg) {
+  document.getElementById('ai-modal-body').innerHTML = `<div class="error-msg">${msg}</div>`;
+  document.getElementById('ai-modal-footer').innerHTML = `<button class="btn-ghost" onclick="closeAiModal()">Cancel</button><button class="btn-apply-ai" onclick="renderAiIdle()">Try Again</button>`;
+}
+
+/**
+ * Calls the Anthropic API to improve the current note.
+ *
+ * Required headers for browser-based calls:
+ *   x-api-key                         — user's Anthropic API key
+ *   anthropic-version                 — API version string
+ *   anthropic-dangerous-allow-browser — enables CORS for direct browser calls
+ */
+async function runAi() {
+  const n      = notes.find(x => x.id===aiTargetId);
+  if(!n) return;
+  const apiKey = sessionStorage.getItem('cn_apikey');
+  if(!apiKey) { renderAiError('No API key found. Go to Avatar → API Key Settings.'); return; }
+
+  renderAiLoading();
+
+  // Prompt instructs Claude to return only raw JSON with the improved SOAP fields
+  const prompt = `You are a medical documentation assistant. Improve the following clinical note.
+Reorganize, clean up grammar, improve clarity, and ensure proper SOAP structure.
+Return ONLY a valid JSON object with these exact keys: chiefComplaint, subjective, objective, assessment, plan.
+No markdown, no backticks, no explanation — just raw JSON.
+
+Patient ID: ${n.patientId}
+Chief Complaint: ${n.chiefComplaint}
+Subjective: ${n.subjective}
+Objective: ${n.objective}
+Assessment: ${n.assessment}
+Plan: ${n.plan}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type':                      'application/json',
+        'x-api-key':                         apiKey,
+        'anthropic-version':                 '2023-06-01',
+        'anthropic-dangerous-allow-browser': 'true'
+      },
+      body: JSON.stringify({
+        model:      'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages:   [{ role: 'user', content: prompt }]
+      })
+    });
+
+    // Handle HTTP error responses
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      const errMsg  = errData?.error?.message || `API error ${res.status}`;
+      if (res.status === 401) renderAiError('Invalid API key. Update it in Avatar → API Key Settings.');
+      else if (res.status === 429) renderAiError('Rate limit reached. Please wait a moment and try again.');
+      else renderAiError('API error: ' + errMsg);
+      return;
+    }
+
+    const data = await res.json();
+    const text = (data.content || []).map(b => b.text || '').join('');
+    aiResult = JSON.parse(text.replace(/```json|```/g, '').trim());
+    renderAiResult(aiResult);
+
+  } catch (err) {
+    console.error('AI error:', err);
+    if (err instanceof SyntaxError) renderAiError('AI returned an unexpected format. Please try again.');
+    else renderAiError('Failed to connect to AI. Check your internet connection and API key.');
+  }
+}
+
+/**
+ * Applies the AI-suggested changes to Firebase and updates the open editor.
+ */
+async function applyAi() {
+  if(!aiResult || !aiTargetId) return;
+  await updateNote(aiTargetId, aiResult);
+  if(editingId === aiTargetId) {
+    ['chiefComplaint','subjective','objective','assessment','plan'].forEach(k => {
+      const el = document.getElementById('f-'+k);
+      if(el && aiResult[k]) el.value = aiResult[k];
+    });
+    document.getElementById('editor-meta').textContent = 'Saved just now';
+  }
+  closeAiModal();
+  showToast('AI improvements applied');
+}
+
+// ── UTILITIES ─────────────────────────────────────────────────────────
+
+/** Formats an ISO timestamp as a readable date/time string. */
+function fmtDate(iso) {
+  if(!iso) return '—';
+  return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+/** Formats an ISO timestamp as a relative time string (e.g. "3h ago"). */
+function fmtShort(iso) {
+  if(!iso) return '—';
+  const d=new Date(iso), diff=Date.now()-d;
+  if(diff<6e4)   return 'Just now';
+  if(diff<36e5)  return Math.floor(diff/6e4)+'m ago';
+  if(diff<864e5) return Math.floor(diff/36e5)+'h ago';
+  if(diff<6048e5)return Math.floor(diff/864e5)+'d ago';
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+/** Shows a brief toast notification at the bottom of the screen. */
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+/** Updates sidebar count badges and the status bar note count. */
+function updateCounts() {
+  const total  = notes.length;
+  const recent = notes.filter(n=>Date.now()-new Date(n.updatedAt)<7*864e5).length;
+  document.getElementById('cnt-all').textContent    = total;
+  document.getElementById('cnt-recent').textContent = recent;
+  document.getElementById('status-count').textContent = total+' note'+(total!==1?'s':'');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+// Set today's date as the default visit date for new notes
+document.getElementById('f-visitDate').value = new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
